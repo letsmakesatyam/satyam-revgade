@@ -1205,50 +1205,69 @@
       100% { text-shadow: -0.025em 0 0 rgba(255,0,0,0.75), -0.025em -0.025em 0 rgba(0,255,0,0.75), -0.025em -0.05em 0 rgba(0,0,255,0.75); }
     }
 
+    /* Hero Name Reveal */
+    .hero-name {
+      overflow: hidden;
+    }
+    .hero-name span {
+      display: inline-block;
+      transform: translateY(110%);
+      opacity: 0;
+      animation: revealName 0.8s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+    }
+    .hero-name span:nth-child(2) { animation-delay: 0.15s; }
+    .hero-name span .highlight { display: inline; color: var(--amber); }
+
+    @keyframes revealName {
+      0% { transform: translateY(110%); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Mobile Toggle Button */
+    .nav-toggle {
+      display: none;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0.5rem;
+      z-index: 10001;
+      color: var(--ink);
+      transition: transform 0.3s ease;
+    }
+    .nav-toggle:hover { color: var(--amber); }
+
     @media (max-width: 900px) {
-      #hero {
-        grid-template-columns: 1fr;
-      }
-
-      .hero-right {
-        display: none;
-      }
-
-      .hero-left {
-        padding: 8rem 2rem 4rem 2rem;
-      }
-
-      section {
-        padding: 5rem 2rem;
-      }
-
-      nav {
-        padding: 0.5rem 0;
-      }
-
-      .nav-container {
-        padding: 1rem 1.5rem;
-      }
+      .nav-toggle { display: block; }
 
       .nav-links {
-        gap: 1.2rem;
-      }
-
-      .nav-socials {
-        display: none;
-      }
-
-      .contact-inner {
-        grid-template-columns: 1fr;
-        gap: 3rem;
-      }
-
-      footer {
-        padding: 2rem;
+        position: fixed;
+        top: 0; right: 0;
+        width: 100vw; height: 100vh;
+        background: var(--cream);
         flex-direction: column;
-        gap: 0.5rem;
-        text-align: center;
+        justify-content: center;
+        align-items: center;
+        gap: 3rem;
+        z-index: 10000;
+        transform: translateX(100%);
+        transition: transform 0.6s cubic-bezier(0.77, 0, 0.175, 1);
+        padding: 2rem;
       }
+      .nav-links.active { transform: translateX(0); }
+      .nav-links a { font-size: 2rem; }
+
+      .nav-socials { display: none; }
+      .nav-right { gap: 0; }
+      nav { padding: 0.5rem 0; }
+      .nav-container { padding: 1rem 1.5rem; }
+      
+      .hero-name { font-size: clamp(3.5rem, 10vw, 5rem); }
+      #hero { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+      .hero-left { padding: 8rem 2rem 4rem 2rem; }
+      section { padding: 5rem 2rem; }
+      .contact-inner { grid-template-columns: 1fr; gap: 3rem; }
+      footer { padding: 2rem; flex-direction: column; gap: 0.5rem; text-align: center; }
     }
   </style>
 </head>
@@ -1267,7 +1286,7 @@
     <div class="nav-container">
       <a href="#" class="nav-logo">SATYAM<span>.</span>REVGADE</a>
       <div class="nav-right">
-        <ul class="nav-links">
+        <ul class="nav-links" id="navLinks">
           <li><a href="#skills">Skills</a></li>
           <li><a href="#projects">Projects</a></li>
           <li><a href="#education">Education</a></li>
@@ -1293,6 +1312,9 @@
             </svg>
           </a>
         </div>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle Navigation">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
       </div>
     </div>
   </nav>
@@ -1303,9 +1325,9 @@
 
     <div class="hero-left">
       <div class="hero-tag">Available for opportunities</div>
-      <h1 class="hero-name" id="scrambleText">
-        Satyam
-        <span class="highlight">Revgade</span>
+      <h1 class="hero-name">
+        <span>Satyam</span>
+        <span><span class="highlight">Revgade</span></span>
       </h1>
       <p class="hero-subtitle">Full-Stack Web Developer</p>
       <p class="hero-desc">
@@ -1622,6 +1644,25 @@
       document.body.style.setProperty('--y', my + 'px');
     });
 
+    // Mobile Menu Toggle
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+    
+    if (navToggle) {
+      navToggle.addEventListener('click', () => {
+        navLinks.classList.toggle('active');
+        navToggle.style.transform = navLinks.classList.contains('active') ? 'rotate(90deg)' : 'rotate(0deg)';
+      });
+
+      // Close menu on link click
+      document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', () => {
+          navLinks.classList.remove('active');
+          navToggle.style.transform = 'rotate(0deg)';
+        });
+      });
+    }
+
     // Scroll progress listener
     window.addEventListener('scroll', () => {
       const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
@@ -1629,66 +1670,6 @@
       const scrolled = (winScroll / height) * 100;
       document.getElementById('progressBar').style.width = scrolled + "%";
     });
-
-    // Text Scramble class
-    class TextScramble {
-      constructor(el) {
-        this.el = el;
-        this.chars = '!<>-_\\/[]{}—=+*^?#________';
-        this.update = this.update.bind(this);
-      }
-      setText(newText) {
-        const oldText = this.el.innerText;
-        const length = Math.max(oldText.length, newText.length);
-        const promise = new Promise((resolve) => this.resolve = resolve);
-        this.queue = [];
-        for (let i = 0; i < length; i++) {
-          const from = oldText[i] || '';
-          const to = newText[i] || '';
-          const start = Math.floor(Math.random() * 40);
-          const end = start + Math.floor(Math.random() * 40);
-          this.queue.push({ from, to, start, end });
-        }
-        cancelAnimationFrame(this.frameRequest);
-        this.frame = 0;
-        this.update();
-        return promise;
-      }
-      update() {
-        let output = '';
-        let complete = 0;
-        for (let i = 0, n = this.queue.length; i < n; i++) {
-          let { from, to, start, end, char } = this.queue[i];
-          if (this.frame >= end) {
-            complete++;
-            output += to;
-          } else if (this.frame >= start) {
-            if (!char || Math.random() < 0.28) {
-              char = this.randomChar();
-              this.queue[i].char = char;
-            }
-            output += `<span class="dud">${char}</span>`;
-          } else {
-            output += from;
-          }
-        }
-        this.el.innerHTML = output;
-        if (complete === this.queue.length) {
-          this.resolve();
-        } else {
-          this.frameRequest = requestAnimationFrame(this.update);
-          this.frame++;
-        }
-      }
-      randomChar() {
-        return this.chars[Math.floor(Math.random() * this.chars.length)];
-      }
-    }
-
-    // Initialize scramble
-    const el = document.getElementById('scrambleText');
-    const fx = new TextScramble(el);
-    setTimeout(() => fx.setText(el.innerText), 1000);
 
     function animateRing() {
       rx += (mx - rx) * 0.12;
